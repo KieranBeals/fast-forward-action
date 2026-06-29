@@ -18,6 +18,13 @@ inputs:
     description: 'If "true", a commit status (context "fast-forward") is set on the PR head, which can be used to gate merging.'
     required: false
     default: 'false'
+  allowed_base_branches:
+    description: 'Optional allowlist of base branches that may be fast-forwarded, comma/space/newline separated (e.g. "staging, dev"). When empty, any base branch is allowed. A fast-forward targeting any other base branch is blocked.'
+    required: false
+    default: ''
+  blocked_message:
+    description: 'Comment posted on the PR when a fast-forward is blocked because the base branch is not in allowed_base_branches. Supports {base} {head} {sha} placeholders.'
+    required: false
   success_message:
     description: 'Comment posted on the PR when the fast-forward succeeds. Supports {base} {head} {sha} placeholders.'
     required: false
@@ -52,7 +59,7 @@ outputs:
   sha:
     description: 'The commit SHA the base branch points to after the run.'
   status:
-    description: 'Comparison result: ahead | behind | identical | diverged | error.'
+    description: 'Comparison result: ahead | behind | identical | diverged | blocked | error.'
 
 runs:
   using: 'node20'

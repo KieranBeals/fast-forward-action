@@ -129,5 +129,15 @@ await scenario('ref update race -> failure', {
   refFails: true,
   expect: { code: 1, merged: 'false', status: 'error' },
 });
+await scenario('base not in allowlist -> blocked', {
+  compare: 'ahead',
+  inputs: { INPUT_ALLOWED_BASE_BRANCHES: 'staging, dev' },
+  expect: { code: 1, merged: 'false', status: 'blocked' },
+});
+await scenario('base in allowlist -> fast-forwarded', {
+  compare: 'ahead',
+  inputs: { INPUT_ALLOWED_BASE_BRANCHES: 'staging, dev, main' },
+  expect: { code: 0, merged: 'true', status: 'ahead' },
+});
 
 console.log(process.exitCode ? '\nSome tests failed.' : '\nAll tests passed.');

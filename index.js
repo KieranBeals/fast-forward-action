@@ -202,6 +202,31 @@ async function run() {
 
   info(`Pull request #${prNumber}: fast-forward ${base} -> ${head} (${headSha}).`);
 
+  // Optional allowlist: only fast-forward when the base branch is permitted.
+  const allowedBases = getInput('allowed_base_branches')
+    .split(/[\s,]+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  if (allowedBases.length && !allowedBases.includes(base)) {
+    setOutput('base', base);
+    setOutput('head', head);
+    setOutput('sha', headSha);
+    setOutput('status', 'blocked');
+    setOutput('merged', 'false');
+    if (updateStatus) {
+      await setStatus(token, owner, repo, headSha, 'failure', `Base branch ${base} is not allowed`);
+    }
+    await react(token, owner, repo, commentId, '-1');
+    const allowedList = allowedBases.map((b) => `\`${b}\``).join(', ');
+    const text =
+      getInput('blocked_message') ||
+      `:no_entry: Fast-forwarding \`${base}\` is not allowed. ` +
+        `Only these base branches may be fast-forwarded: ${allowedList}.`;
+    await postComment(token, owner, repo, prNumber, text, vars);
+    return setFailed(`Base branch "${base}" is not in the allowed list: ${allowedBases.join(', ')}.`);
+  }
+
   // Compare base...head. The merge is a fast-forward only when base is an
   // ancestor of head, i.e. status is "ahead" (head has new commits) or
   // "identical" (already up to date).

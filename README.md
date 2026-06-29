@@ -69,6 +69,23 @@ jobs:
 
 Then comment `/fast-forward` on any pull request.
 
+### Restrict which branches can be fast-forwarded
+
+Use `allowed_base_branches` to only permit fast-forwarding into specific
+branches (e.g. `staging` and `dev`) and block every other base:
+
+```yaml
+- uses: KieranBeals/fast-forward-action@v1
+  with:
+    github_token: ${{ secrets.GITHUB_TOKEN }}
+    allowed_base_branches: 'staging, dev'
+    # optional custom message when blocked:
+    # blocked_message: ':no_entry: `{base}` is protected — only `staging` and `dev` accept fast-forwards.'
+```
+
+A `/fast-forward` on a PR whose base is, say, `main` is then rejected with a
+comment and a failing status (`status` output is `blocked`).
+
 > **Note:** `issue_comment` workflows always run from the workflow file on your
 > repository's **default branch**, so merge this workflow to the default branch
 > before the trigger will fire.
@@ -96,6 +113,8 @@ Then comment `/fast-forward` on any pull request.
 | `github_token` | no\* | — | Token for API calls, usually `${{ secrets.GITHUB_TOKEN }}`. Falls back to the `GITHUB_TOKEN` env var. |
 | `merge_command` | no | `/fast-forward` | Comment text that triggers the action on `issue_comment` events. |
 | `update_status` | no | `false` | If `true`, sets a commit status (context `fast-forward`) on the head, usable to gate merging. |
+| `allowed_base_branches` | no | — (all allowed) | Allowlist of base branches that may be fast-forwarded, comma/space/newline separated (e.g. `staging, dev`). A fast-forward targeting any other base branch is blocked. |
+| `blocked_message` | no | built-in | Comment posted when a fast-forward is blocked by `allowed_base_branches`. Supports the same placeholders. |
 | `success_message` | no | built-in | Comment posted on success. Supports `{base}`, `{head}`, `{sha}` placeholders. |
 | `failure_message` | no | built-in | Comment posted on failure. Supports the same placeholders. |
 | `production_branch` | no | `master` | Production branch name, used only for the staging/production messages below. |
@@ -114,7 +133,7 @@ Then comment `/fast-forward` on any pull request.
 | `base` | The base branch (fast-forward target). |
 | `head` | The pull request head branch. |
 | `sha` | The commit SHA the base points to after the run. |
-| `status` | Comparison result: `ahead` \| `behind` \| `identical` \| `diverged` \| `error`. |
+| `status` | Comparison result: `ahead` \| `behind` \| `identical` \| `diverged` \| `blocked` \| `error`. |
 
 ## Permissions & notes
 
