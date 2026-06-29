@@ -1,0 +1,28 @@
+{
+  "name": "fast-forward-action",
+  "version": "1.0.0",
+  "description": "Fast-forward-only merge of a pull request via the GitHub API. No checkout, no git, zero dependencies.",
+  "main": "index.js",
+  "type": "commonjs",
+  "scripts": {
+    "test": "node test/run.mjs",
+    "check": "node --check index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "github-action",
+    "fast-forward",
+    "merge",
+    "pull-request",
+    "ff-only"
+  ],
+  "license": "MIT",
+  "files": [
+    "index.js",
+    "action.yml",
+    "README.md",
+    "LICENSE"
+  ]
+}

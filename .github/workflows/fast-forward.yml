@@ -1,0 +1,30 @@
+name: Fast Forward
+
+# Comment "/fast-forward" on a pull request to fast-forward the base branch
+# to the PR's head commit (no merge commit). Only succeeds when the base is a
+# strict ancestor of the head, i.e. `git merge --ff-only` would succeed.
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write        # required to move the base branch ref
+  pull-requests: write   # required to comment on the PR
+  statuses: write        # required only when update_status is true
+
+jobs:
+  fast-forward:
+    # Only react to comments on pull requests (not plain issues).
+    if: ${{ github.event.issue.pull_request }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fast forward
+        uses: KieranBeals/fast-forward-action@v1
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          # All of the following are optional:
+          # merge_command: '/fast-forward'
+          # update_status: 'true'
+          # success_message: ':rocket: `{base}` is now at `{sha}`.'
+          # failure_message: ':x: Could not fast-forward `{base}` to `{head}`.'

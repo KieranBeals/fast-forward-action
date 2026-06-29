@@ -1,0 +1,59 @@
+name: 'Fast Forward PR'
+description: 'Fast-forward-only merge of a pull request via the GitHub API. No checkout, no git, zero dependencies.'
+author: 'Kieran Beals'
+
+branding:
+  icon: 'git-merge'
+  color: 'green'
+
+inputs:
+  github_token:
+    description: 'Token used to authenticate API calls. Usually ${{ secrets.GITHUB_TOKEN }}. Falls back to the GITHUB_TOKEN env var.'
+    required: false
+  merge_command:
+    description: 'The comment text that triggers a fast-forward when the action runs on an issue_comment event.'
+    required: false
+    default: '/fast-forward'
+  update_status:
+    description: 'If "true", a commit status (context "fast-forward") is set on the PR head, which can be used to gate merging.'
+    required: false
+    default: 'false'
+  success_message:
+    description: 'Comment posted on the PR when the fast-forward succeeds. Supports {base} {head} {sha} placeholders.'
+    required: false
+  failure_message:
+    description: 'Comment posted on the PR when the fast-forward fails. Supports {base} {head} {sha} placeholders.'
+    required: false
+  production_branch:
+    description: 'Optional production branch name, used only for the staging/production failure messages.'
+    required: false
+    default: 'master'
+  staging_branch:
+    description: 'Optional staging branch name, used only for the staging/production failure messages.'
+    required: false
+    default: 'staging'
+  failure_message_same_stage_and_prod:
+    description: 'Optional failure message used when the fast-forward fails and staging is at the same commit as production.'
+    required: false
+  failure_message_diff_stage_and_prod:
+    description: 'Optional failure message used when the fast-forward fails and staging differs from production.'
+    required: false
+  pull_request_number:
+    description: 'Optional explicit PR number. Only needed when the event is neither issue_comment nor pull_request.'
+    required: false
+
+outputs:
+  merged:
+    description: '"true" if the base branch was fast-forwarded (or already up to date), otherwise "false".'
+  base:
+    description: 'The base branch that was the fast-forward target.'
+  head:
+    description: 'The head branch of the pull request.'
+  sha:
+    description: 'The commit SHA the base branch points to after the run.'
+  status:
+    description: 'Comparison result: ahead | behind | identical | diverged | error.'
+
+runs:
+  using: 'node20'
+  main: 'index.js'
